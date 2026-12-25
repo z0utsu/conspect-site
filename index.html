@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Сайт для конспектов</title>
+  <style>
+    body { font-family: Arial; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    textarea { width: 100%; height: 150px; }
+    button { margin-top: 10px; padding: 8px 16px; }
+    #result { margin-top: 20px; white-space: pre-wrap; background: #f4f4f4; padding: 15px; }
+  </style>
+</head>
+<body>
+  <h1>Точечный конспект</h1>
+  <p>Загрузите файл или вставьте текст — сайт выделит ключевые предложения.</p>
+
+  <input type="file" id="fileInput" accept=".txt">
+  <textarea id="textInput" placeholder="Или вставьте текст сюда..."></textarea>
+  <button onclick="makeSummary()">Сделать конспект</button>
+
+  <div id="result"></div>
+
+  <script>
+    // Загрузка файла в textarea
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        document.getElementById('textInput').value = ev.target.result;
+      };
+      reader.readAsText(file);
+    });
+
+    // Простой "конспект": берём предложения с ключевыми словами
+    function makeSummary() {
+      const text = document.getElementById('textInput').value.trim();
+      const result = document.getElementById('result');
+      if (!text) { result.textContent = 'Введите текст или загрузите файл.'; return; }
+
+      const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+      const keyWords = ['важно', 'главное', 'ключевой', 'итог', 'вывод', 'определение', 'суть'];
+      let summary = sentences.filter(s =>
+        keyWords.some(w => s.toLowerCase().includes(w))
+      );
+      if (summary.length === 0) summary = sentences.slice(0, 3); // если ключевых нет — первые 3
+
+      result.textContent = 'Конспект:\n\n' + summary.map(s => '• ' + s.trim()).join('\n');
+    }
+  </script>
+</body>
+</html>
